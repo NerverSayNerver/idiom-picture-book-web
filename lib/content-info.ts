@@ -12,6 +12,7 @@ export const IDIOM_LIST: ContentInfo[] = [
   { sourceText: '愚公移山', meaning: '比喻坚持不懈地改造自然', category: 'idiom' },
   { sourceText: '拔苗助长', meaning: '比喻违反客观规律，急于求成', category: 'idiom' },
   { sourceText: '叶公好龙', meaning: '比喻自称爱好某事物，其实并不是真爱好', category: 'idiom' },
+  { sourceText: '画龙点睛', meaning: '比喻在关键处加上一笔，使整体更加生动传神', category: 'idiom' },
 ]
 
 export const POETRY_LIST: ContentInfo[] = [
@@ -23,6 +24,7 @@ export const POETRY_LIST: ContentInfo[] = [
   { sourceText: '江雪', meaning: '天寒地冻的江面上，老渔翁独自垂钓', category: 'poetry', author: '柳宗元', dynasty: '唐', fullText: '千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。' },
   { sourceText: '望庐山瀑布', meaning: '描写庐山瀑布的壮观景象', category: 'poetry', author: '李白', dynasty: '唐', fullText: '日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。' },
   { sourceText: '绝句', meaning: '描绘春天生机勃勃的美丽景色', category: 'poetry', author: '杜甫', dynasty: '唐', fullText: '两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。' },
+  { sourceText: '游子吟', meaning: '母亲一针一线缝衣，牵挂远行的孩子', category: 'poetry', author: '孟郊', dynasty: '唐', fullText: '慈母手中线，游子身上衣。临行密密缝，意恐迟迟归。谁言寸草心，报得三春晖。' },
 ]
 
 export const NURSERY_RHYME_LIST: ContentInfo[] = [
@@ -32,6 +34,7 @@ export const NURSERY_RHYME_LIST: ContentInfo[] = [
   { sourceText: '数鸭子', meaning: '学习数数，感受田园生活的乐趣', category: 'nursery-rhyme', fullText: '门前大桥下，游过一群鸭。\n快来快来数一数，二四六七八。\n嘎嘎嘎嘎真呀真多呀，数不清到底多少鸭。\n数不清到底多少鸭。' },
   { sourceText: '拔萝卜', meaning: '展现团队合作，齐心协力力量大', category: 'nursery-rhyme', fullText: '拔萝卜，拔萝卜，嗨吆嗨吆拔萝卜。\n嗨吆嗨吆拔不动，老太婆，快快来，快来帮我们拔萝卜。' },
   { sourceText: '小星星', meaning: '描绘夜空星星，培养安静入睡的习惯', category: 'nursery-rhyme', fullText: '一闪一闪亮晶晶，满天都是小星星。\n挂在天边放光明，好像许多小眼睛。\n一闪一闪亮晶晶，满天都是小星星。' },
+  { sourceText: '丢手绢', meaning: '在游戏中学会遵守规则，体验和小伙伴一起玩的快乐', category: 'nursery-rhyme', fullText: '丢，丢，丢手绢，轻轻地放在小朋友的后面。\n大家不要告诉他，快点快点捉住他，快点快点捉住他。' },
 ]
 
 export const PROVERB_LIST: ContentInfo[] = [
@@ -39,6 +42,8 @@ export const PROVERB_LIST: ContentInfo[] = [
   { sourceText: '路遥知马力，日久见人心', meaning: '时间长了才能看出人心的好坏', category: 'proverb' },
   { sourceText: '近朱者赤，近墨者黑', meaning: '接近好人变好，接近坏人变坏', category: 'proverb' },
   { sourceText: '千里送鹅毛，礼轻情意重', meaning: '礼物虽轻但情意深重', category: 'proverb' },
+  { sourceText: '百闻不如一见', meaning: '听一百次不如亲眼看一次，亲眼所见更可靠', category: 'proverb' },
+  { sourceText: '磨刀不误砍柴工', meaning: '先做好准备，做事反而更快', category: 'proverb' },
 ]
 
 export const FAIRY_TALE_LIST: ContentInfo[] = [
@@ -47,6 +52,7 @@ export const FAIRY_TALE_LIST: ContentInfo[] = [
   { sourceText: '龟兔赛跑', meaning: '骄傲的兔子输给了坚持不懈的乌龟', category: 'fairy-tale' },
   { sourceText: '乌鸦喝水', meaning: '聪明的乌鸦用石子喝到了瓶底的水', category: 'fairy-tale' },
   { sourceText: '狼来了', meaning: '放羊的孩子说谎，最后没人相信他了', category: 'fairy-tale' },
+  { sourceText: '丑小鸭', meaning: '暂时被当成丑小鸭也不要紧，坚持做自己就会发光', category: 'fairy-tale' },
 ]
 
 // 按品类获取内置列表
