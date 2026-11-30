@@ -77,6 +77,9 @@ export interface VideoProviderConfig {
   apiKey: string
   baseUrl: string
   model: string
+  /** 视频时长（秒，Video 2.5 支持 4-12） */
+  defaultSeconds?: number
+  /** 旧版帧数/帧率配置，仅用于换算 defaultSeconds */
   defaultFrames?: number
   defaultFps?: number
 }

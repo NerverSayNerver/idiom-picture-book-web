@@ -237,7 +237,7 @@ npm run lint
 # LLM 对话（支持任何 OpenAI 兼容端点）
 LLM_API_KEY=your_llm_api_key_here
 LLM_API_BASE=https://apihub.agnes-ai.com/v1
-LLM_MODEL=agnes-2.0-flash
+LLM_MODEL=agnes-3.0-flash        # 更强分镜可用 agnes-3.0-pro（agnes-2.0-flash 已下线）
 
 # Agnes 密钥（图像/视频默认复用此 Key）
 AGNES_API_KEY=your_agnes_api_key_here
@@ -250,15 +250,16 @@ AGNES_API_KEY=your_agnes_api_key_here
 IMAGE_PROVIDER=agnes              # Provider 名称：agnes | openai-dalle | flux | ...
 IMAGE_API_KEY=                    # 留空则复用 AGNES_API_KEY
 IMAGE_API_BASE=                   # 留空则使用 Provider 默认端点
-IMAGE_MODEL=                      # 留空则使用 Provider 默认模型
+IMAGE_MODEL=                      # 留空则用 agnes-image-2.5-flash
 
 # ── 视频 Provider（默认 agnes，后续可切换其他模型） ─────────
 VIDEO_PROVIDER=agnes              # Provider 名称：agnes | runway | kling | ...
 VIDEO_API_KEY=                    # 留空则复用 AGNES_API_KEY
 VIDEO_API_BASE=                   # 留空则使用 Provider 默认端点
-VIDEO_MODEL=                      # 留空则使用 Provider 默认模型
-VIDEO_FRAMES=241                  # 默认总帧数
-VIDEO_FPS=24                      # 默认帧率
+VIDEO_MODEL=                      # 留空则用 agnes-video-2.5-flash（720P 限免）
+VIDEO_SECONDS=10                  # 视频时长（Video 2.5 支持 4-12 秒）
+VIDEO_FRAMES=241                  # 旧配置：仅在未设置 VIDEO_SECONDS 时换算时长
+VIDEO_FPS=24                      # 旧配置：同上
 
 # ── 图片/视频下载域名白名单 ─────────────────────────────────
 # Worker 下载生成的图片/视频时会校验 URL 域名，防止 SSRF

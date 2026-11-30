@@ -150,38 +150,68 @@ export class AgnesVideoProvider implements VideoProvider {
     frames?: number
     fps?: number
   }): Promise<VideoTask> {
-    const response = await fetchWithTimeout(`${this.config.baseUrl}/v1/videos`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.config.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: this.config.model,
-        prompt: params.prompt || getVideoConfig().fallback,
-        extra_body: {
-          image: params.imageUrls,
-          mode: 'keyframes',
+    const videoCfg = getVideoConfig()
+    const images = (params.imageUrls || []).filter(Boolean)
+
+    // Video 2.5 改用秒数计时（4-12 秒），并对不同 mode 有互斥参数：
+    //   keyframe（有参考图）不接受 aspect_ratio / size，输出画幅跟随首帧
+    const legacySeconds =
+      params.frames && params.fps
+        ? params.frames / params.fps
+        : (this.config.defaultFrames || 241) / (this.config.defaultFps || 24)
+    const rawSeconds = this.config.defaultSeconds || legacySeconds
+    const seconds = String(Math.min(12, Math.max(4, Math.round(rawSeconds))))
+
+    const body: Record<string, unknown> = {
+      model: this.config.model,
+      prompt: params.prompt || videoCfg.fallback,
+      seconds,
+    }
+
+    if (images.length > 0) {
+      body.mode = 'keyframe'
+      body.first_frame = images[0]
+      if (images[1]) body.last_frame = images[1]
+    } else {
+      body.mode = 'text'
+      body.size = '720P'
+      body.aspect_ratio = '1:1'
+    }
+
+    const response = await fetchWithTimeout(
+      `${this.config.baseUrl}/v1/videos`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.config.apiKey}`,
+          'Content-Type': 'application/json',
         },
-        num_frames: params.frames || this.config.defaultFrames || 241,
-        frame_rate: params.fps || this.config.defaultFps || 24,
-      }),
-    })
+        body: JSON.stringify(body),
+      },
+      120000
+    )
 
     if (!response.ok) {
-      throw new Error(`Video API error: ${response.status}`)
+      const detail = await response.text().catch(() => '')
+      throw new Error(`Video API error: ${response.status} ${detail.slice(0, 200)}`)
     }
 
     const result = await response.json()
+    // 2.5 返回 video_id 作为后续查询 ID（id / task_id 为任务 ID，同样可用）
+    const taskId = result.video_id || result.id || result.task_id
+    if (!taskId) throw new Error('Video API error: 响应缺少 video_id')
+
     return {
-      taskId: result.video_id,
+      taskId,
       status: 'pending',
     }
   }
 
   async poll(taskId: string): Promise<VideoResult> {
+    // 2.5 建议查询时带上 model_name，否则可能路由到错误的模型队列
     const response = await fetchWithTimeout(
-      `${this.config.baseUrl}/agnesapi?video_id=${taskId}`,
+      `${this.config.baseUrl}/agnesapi?video_id=${encodeURIComponent(taskId)}` +
+        `&model_name=${encodeURIComponent(this.config.model)}`,
       {
         headers: {
           Authorization: `Bearer ${this.config.apiKey}`,
@@ -199,8 +229,8 @@ export class AgnesVideoProvider implements VideoProvider {
       status: this.mapStatus(result.status),
       progress: result.progress || 0,
       videoId: result.video_id,
-      // Agnes Video V2.0 文档：任务完成后 remixed_from_video_id 字段即最终视频 URL
-      videoUrl: result.remixed_from_video_id || result.video_url || undefined,
+      // 2.5 完成后结果地址在 url；保留旧版字段兜底
+      videoUrl: result.url || result.remixed_from_video_id || result.video_url || undefined,
       error: result.error,
     }
   }

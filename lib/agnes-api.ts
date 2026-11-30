@@ -89,7 +89,7 @@ export async function chatCompletion(
       temperature,
       max_tokens: maxTokens,
     }),
-  })
+  }, 120000) // 3.0 系列会先输出 reasoning，长分镜任务可能超过 60s
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => 'unknown')
