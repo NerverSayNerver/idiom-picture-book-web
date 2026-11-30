@@ -21,10 +21,9 @@
 
 ## 待办/已知项
 - **middleware.ts → proxy.ts 迁移**：✅ 已完成（2026-07-17）。git mv 重命名 + 函数名改为 proxy，鉴权逻辑不变，build 警告消失。
-- /library 页面为重定向占位（router.replace('/')），首页已集成书架
-- Header 导航仅"任务中心"一个入口
-- **2026-08-07 分析报告遗留优化项**：✅ 已完成（2026-10-31）——worker 日志落盘（lib/worker-logger.ts + logs/，30 天保留）、系统通知（lib/notifications.ts + NotificationToggle，仅后台标签页弹）、书架搜索/排序、阅读器进度记忆（pb-reading-progress）、65MB regenerate-all.log 已删除
-- 仍遗留：eslint-config-next ^14→16（需 eslint9 flat config）；远端 trae/agent 分支 ×2 待用户确认；e2e 关键路径测试覆盖浅
+- **ESLint 迁移与类型收紧**：✅ 已完成（2026-11-24）。eslint-config-next 16 flat config；存量 20 处 any 清零（commit 57061d8），no-explicit-any 已提升为 error 防回流。剩余 35 处 warn 全是 react-hooks v6 降级规则（set-state-in-effect/refs/immutability），重构需专门轮次
+- /library 占位页已下线（重定向移除），书架导航已加进 Header（2026-11-24）；远端 trae/agent 分支已删除
+- 仍遗留：e2e 关键路径测试覆盖浅
 
 ## 环境配置
 - .env.example 提供完整模板；.env.local 为本地实际配置（已 gitignore）
@@ -45,8 +44,26 @@
 - **一轮只注入一个 observer**：全局 MutationObserver 在 CPU4× 下会饿死首屏 30s 并让播报计数虚高
 - 2026-11-24 基线：28 个 P0 检查点全绿；M-04a 177KB / M-04b 447KB / M-02 2051ms / CLS 0。详细坑位见 `.workbuddy/memory/2026-11-24.md`
 
+## 类型约定（2026-11-24 建立）
+- **no-explicit-any = error**：JSON.parse 结果统一标 `unknown` 再收窄（类型守卫或 as 具体类型）；better-sqlite3 绑定参数用 `unknown[]`（Statement<unknown[]> 兼容展开）
+- **index.json 结构类型在 lib/save-book.ts 导出**：BookIndex / BookIndexCategory / BookIndexEntry，API route 复用
+- **卡片展示函数走结构化参数**：lib/book-display.ts 的 BookCardSource（category/sourceText/author/dynasty），BookCardBook 等宽松来源直接满足，禁止 as any
+- saveRecommendedItems 的 category 参数已收紧为 ContentCategory
+
 ## 构建环境注意
 - `next build` 会被 WorkBuddy 的安全删除护栏拦在 `.next/trace`（50 项阈值）。解决：构建前 `mv .next /tmp/pb-next-bak/next-$(date +%s)`，不要强删
+
+## 模型配置（2026-11-30 核实升级）
+- **旧 id 全部下线**（接口 500 get_channel_failed）：agnes-2.0-flash / agnes-image-2.1-flash / agnes-video-v2.0
+- 现默认：LLM `agnes-3.0-flash`（可用 3.0-pro）、生图 `agnes-image-2.5-flash`、视频 `agnes-video-2.5-flash`（720P 限免）
+- 2.5 生图传 512x512 实际出 1024x1024，单张 17-27s
+- **Video 2.5 接口变了**：mode=text|keyframe|reference；时长用 `seconds`(4-12)；keyframe 禁传 aspect_ratio/size，改用 first_frame/last_frame；查询要带 model_name，结果在 `url`。详见 .workbuddy/memory/2026-11-30.md
+- 3.0 有 reasoning token，chat 超时已从 60s 提到 120s（lib/agnes-api.ts）
+
+## 补库脚本（2026-11-30 新增）
+- `npx tsx scripts/seed-books.ts [--category=] [--items=] [--force-decompose]`：幂等补书，分镜缓存在书目录 decompose.json，图片在就跳过，图不齐不写 book.json
+- 补库已到 61 本（idiom19/poetry9/nursery13/proverb11/fairy9）
+- 诗词/儿歌要先把 fullText 写进 lib/content-info.ts，否则 decompose 拿不到诗句做场景标题对齐
 
 ## 文档位置
 - 设计文档在 docs/superpowers/{plans,specs}/ 下（非 docs/plans）
